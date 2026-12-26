@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle Emerald Baseball Diamond Backdrop -->
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M54,18 L90,54 L54,90 L18,54 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#34D399"
+        android:strokeWidth="1.8"
+        android:pathData="M54,22 L86,54 L54,86 L22,54 Z" />
+
+    <!-- White Base Markers on Diamond Corners -->
+    <path android:fillColor="#FFFFFF" android:pathData="M54,20 L57,23 L54,26 L51,23 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M85,51 L88,54 L85,57 L82,54 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M23,51 L26,54 L23,57 L20,54 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M54,88 L57,85 L57,82 L51,82 L51,85 Z" />
+
+    <!-- Soft Shadow under Baseball -->
+    <path
+        android:fillColor="#33000000"
+        android:pathData="M55,34 A22,22 0 1,0 55,78 A22,22 0 1,0 55,34 Z" />
+
+    <!-- Main White Baseball -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#CBD5E1"
+        android:strokeWidth="1.2"
+        android:pathData="M54,32 A22,22 0 1,0 54,76 A22,22 0 1,0 54,32 Z" />
+
+    <!-- Left Curved Red Seam -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#DC2626"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M40.5,37.5 Q48.5,54 40.5,70.5" />
+
+    <!-- Right Curved Red Seam -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#DC2626"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M67.5,37.5 Q59.5,54 67.5,70.5" />
+
+    <!-- Left Red Stitch Ticks -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#DC2626"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M40.5,43.5 L45.5,41.5 M42.5,50 L47.5,48.5 M42.5,58 L47.5,59.5 M40.5,64.5 L45.5,66.5" />
+
+    <!-- Right Red Stitch Ticks -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#DC2626"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M67.5,43.5 L62.5,41.5 M65.5,50 L60.5,48.5 M65.5,58 L60.5,59.5 M67.5,64.5 L62.5,66.5" />
+</vector>
