@@ -1,0 +1,256 @@
+import React, { useState } from 'react';
+import { BookOpen, ChevronDown, Lock, Play, Sparkles } from 'lucide-react';
+import { KBO_TEAMS } from '../engine/gameData';
+import { FirstAttackOption, GameConfig } from '../engine/types';
+
+interface SetupScreenProps {
+  initialConfig: GameConfig;
+  onStart: (config: GameConfig) => void;
+  onOpenRulebook: () => void;
+}
+
+const INNING_OPTIONS: (3 | 5 | 7 | 9)[] = [3, 5, 7, 9];
+
+const FIRST_ATTACK_OPTIONS: { value: FirstAttackOption; label: string; sub: string }[] = [
+  { value: 'first', label: '선공', sub: '초 공격' },
+  { value: 'second', label: '후공', sub: '말 공격' },
+  { value: 'random', label: '랜덤', sub: '자동 결정' },
+];
+
+export const SetupScreen: React.FC<SetupScreenProps> = ({
+  initialConfig,
+  onStart,
+  onOpenRulebook,
+}) => {
+  const [innings, setInnings] = useState<3 | 5 | 7 | 9>(initialConfig.innings);
+  const [playerTeamName, setPlayerTeamName] = useState(initialConfig.playerTeamName);
+  const [aiTeamName, setAiTeamName] = useState(initialConfig.aiTeamName);
+  const [firstAttack, setFirstAttack] = useState<FirstAttackOption>(initialConfig.firstAttack);
+  const [extraInnings, setExtraInnings] = useState(initialConfig.extraInnings);
+
+  const handlePlayerTeamChange = (nextTeam: string) => {
+    if (nextTeam === aiTeamName) {
+      setAiTeamName(playerTeamName);
+    }
+    setPlayerTeamName(nextTeam);
+  };
+
+  const handleAiTeamChange = (nextTeam: string) => {
+    if (nextTeam === playerTeamName) {
+      setPlayerTeamName(aiTeamName);
+    }
+    setAiTeamName(nextTeam);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onStart({
+      innings,
+      playerTeamName: playerTeamName || KBO_TEAMS[0],
+      aiTeamName: aiTeamName || KBO_TEAMS[1],
+      firstAttack,
+      extraInnings,
+      mode: 'vs_ai',
+      difficulty: 'lite',
+    });
+  };
+
+  return (
+    <div className="flex h-full flex-col bg-slate-50">
+      {/* Top Banner */}
+      <header className="relative overflow-hidden bg-[#0f2942] px-5 pt-6 pb-5 text-white shrink-0">
+        <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-600/20 blur-xl" />
+        <div className="flex items-start justify-between">
+          <div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/25 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-400/30">
+              <Sparkles className="h-3 w-3" />
+              BASEBALL BOARDGAME
+            </span>
+            <h1 className="mt-1.5 text-2xl font-black tracking-tight">Base on Board</h1>
+            <p className="text-xs text-slate-300 mt-0.5">주사위와 카드로 즐기는 전략 야구</p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenRulebook}
+            className="flex items-center gap-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20 active:scale-95 transition border border-white/15"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-emerald-300" />
+            룰북
+          </button>
+        </div>
+      </header>
+
+      {/* Form Body */}
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-4 gap-3.5"
+      >
+        <div className="space-y-3.5">
+          {/* Mode & Difficulty (Future Expansion Placeholders) */}
+          <section className="rounded-2xl bg-white p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+            <div>
+              <label className="text-[11px] font-bold text-slate-500">게임 모드</label>
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
+                <div className="flex items-center justify-between rounded-xl border-2 border-[#0f2942] bg-[#0f2942]/5 px-3 py-2">
+                  <span className="text-xs font-extrabold text-[#0f2942]">1인 vs AI</span>
+                  <span className="rounded-full bg-[#0f2942] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                    선택됨
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-2 opacity-65 cursor-not-allowed">
+                  <span className="text-xs font-bold text-slate-500">2인 로컬</span>
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-200 px-1.5 py-0.5 text-[9px] font-bold text-slate-500">
+                    <Lock className="h-2.5 w-2.5" />
+                    예정
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-500">카드 난이도</label>
+              <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+                <div className="flex flex-col items-center rounded-xl border-2 border-emerald-700 bg-emerald-50/70 py-1.5">
+                  <span className="text-xs font-extrabold text-emerald-800">초급 Lite</span>
+                  <span className="text-[9px] font-bold text-emerald-600">34장 덱</span>
+                </div>
+                <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-100/80 py-1.5 opacity-60 cursor-not-allowed">
+                  <span className="text-xs font-bold text-slate-500">중급</span>
+                  <span className="text-[9px] font-semibold text-slate-400">추후 공개</span>
+                </div>
+                <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-100/80 py-1.5 opacity-60 cursor-not-allowed">
+                  <span className="text-xs font-bold text-slate-500">고급</span>
+                  <span className="text-[9px] font-semibold text-slate-400">추후 공개</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Team Names */}
+          <section className="rounded-2xl bg-white p-3.5 shadow-sm border border-slate-200/80">
+            <label className="text-[11px] font-bold text-slate-500">팀 선택</label>
+            <div className="mt-1.5 grid grid-cols-2 gap-2.5">
+              <div>
+                <span className="text-[10px] font-bold text-emerald-700">내 팀 (Player)</span>
+                <div className="relative mt-1">
+                  <select
+                    value={playerTeamName}
+                    onChange={(e) => handlePlayerTeamChange(e.target.value)}
+                    className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-7 text-xs font-extrabold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+                  >
+                    {KBO_TEAMS.map((team) => (
+                      <option key={team} value={team}>
+                        {team}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                </div>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold text-[#0f2942]">상대 팀 (AI)</span>
+                <div className="relative mt-1">
+                  <select
+                    value={aiTeamName}
+                    onChange={(e) => handleAiTeamChange(e.target.value)}
+                    className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-7 text-xs font-extrabold text-slate-900 focus:border-[#0f2942] focus:bg-white focus:outline-none"
+                  >
+                    {KBO_TEAMS.map((team) => (
+                      <option key={team} value={team}>
+                        {team}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Innings & First/Second & Extra Innings */}
+          <section className="rounded-2xl bg-white p-3.5 shadow-sm border border-slate-200/80 space-y-3">
+            <div>
+              <label className="text-[11px] font-bold text-slate-500">이닝 수</label>
+              <div className="mt-1.5 grid grid-cols-4 gap-2">
+                {INNING_OPTIONS.map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setInnings(num)}
+                    className={`rounded-xl py-2 text-xs font-extrabold transition active:scale-95 ${
+                      innings === num
+                        ? 'bg-[#0f2942] text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {num}이닝
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-500">선공 / 후공</label>
+              <div className="mt-1.5 grid grid-cols-3 gap-2">
+                {FIRST_ATTACK_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setFirstAttack(opt.value)}
+                    className={`rounded-xl py-2 px-2 text-center transition active:scale-95 ${
+                      firstAttack === opt.value
+                        ? 'bg-emerald-700 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <div className="text-xs font-extrabold">{opt.label}</div>
+                    <div
+                      className={`text-[10px] ${
+                        firstAttack === opt.value ? 'text-emerald-100' : 'text-slate-400'
+                      }`}
+                    >
+                      {opt.sub}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <div>
+                <div className="text-xs font-extrabold text-slate-800">연장전 허용</div>
+                <div className="text-[10px] text-slate-500">
+                  동점 시 승부가 날 때까지 연장 이닝 진행
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={extraInnings}
+                onClick={() => setExtraInnings((v) => !v)}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  extraInnings ? 'bg-emerald-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                    extraInnings ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          </section>
+        </div>
+
+        {/* Play Ball Button */}
+        <button
+          type="submit"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-700 py-3.5 text-sm font-black text-white shadow-lg shadow-emerald-900/20 hover:bg-emerald-800 active:scale-[0.98] transition shrink-0"
+        >
+          <Play className="h-4 w-4 fill-current" />
+          플레이볼! (경기 시작)
+        </button>
+      </form>
+    </div>
+  );
+};

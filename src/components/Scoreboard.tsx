@@ -1,0 +1,117 @@
+import React from 'react';
+import { HelpCircle } from 'lucide-react';
+import { GameState } from '../engine/types';
+
+interface ScoreboardProps {
+  state: GameState;
+  onOpenRulebook: () => void;
+}
+
+export const Scoreboard: React.FC<ScoreboardProps> = ({ state, onOpenRulebook }) => {
+  const awayBatting = state.half === 'top';
+  const totalCols = Math.max(state.config.innings, state.inningScores.away.length);
+
+  return (
+    <div className="relative flex h-[12%] min-h-[76px] w-full items-center gap-1.5 bg-[#0f2942] px-2.5 py-1.5 text-white shadow-md z-30 shrink-0">
+      {/* Inning-by-Inning Scoreboard Table */}
+      <div className="flex-1 overflow-x-auto">
+        <table className="w-full border-collapse text-center tabular-nums leading-none">
+          <thead>
+            <tr className="border-b border-white/15 text-[11px] text-slate-400">
+              <th className="py-1 pr-1.5 text-left font-bold min-w-[92px]">TEAM</th>
+              {Array.from({ length: totalCols }, (_, i) => {
+                const isCurrent = i + 1 === state.inning;
+                return (
+                  <th
+                    key={i}
+                    className={`px-1 py-1 font-extrabold ${
+                      isCurrent ? 'text-amber-300' : 'text-slate-400'
+                    }`}
+                  >
+                    {i + 1}
+                  </th>
+                );
+              })}
+              <th className="pl-1.5 py-1 font-black text-emerald-400">R</th>
+            </tr>
+          </thead>
+          <tbody className="text-xs">
+            {/* Away Team Row */}
+            <tr className="border-b border-white/10">
+              <td className="py-1.5 pr-1.5 text-left">
+                <span
+                  className={`block truncate max-w-[96px] font-bold ${
+                    awayBatting ? 'text-amber-300' : 'text-slate-200'
+                  }`}
+                >
+                  {awayBatting ? '▸' : ''}
+                  {state.awayTeamName}
+                </span>
+              </td>
+              {Array.from({ length: totalCols }, (_, i) => {
+                const isCurrentCell = i + 1 === state.inning && awayBatting;
+                return (
+                  <td
+                    key={i}
+                    className={`px-1 py-1.5 font-semibold ${
+                      isCurrentCell
+                        ? 'rounded bg-amber-400/20 text-amber-200 font-black'
+                        : 'text-slate-300'
+                    }`}
+                  >
+                    {state.inningScores.away[i] ?? '-'}
+                  </td>
+                );
+              })}
+              <td className="pl-1.5 py-1.5 text-sm font-black text-white">
+                {state.awayScore}
+              </td>
+            </tr>
+
+            {/* Home Team Row */}
+            <tr>
+              <td className="py-1.5 pr-1.5 text-left">
+                <span
+                  className={`block truncate max-w-[96px] font-bold ${
+                    !awayBatting ? 'text-amber-300' : 'text-slate-200'
+                  }`}
+                >
+                  {!awayBatting ? '▸' : ''}
+                  {state.homeTeamName}
+                </span>
+              </td>
+              {Array.from({ length: totalCols }, (_, i) => {
+                const isCurrentCell = i + 1 === state.inning && !awayBatting;
+                return (
+                  <td
+                    key={i}
+                    className={`px-1 py-1.5 font-semibold ${
+                      isCurrentCell
+                        ? 'rounded bg-amber-400/20 text-amber-200 font-black'
+                        : 'text-slate-300'
+                    }`}
+                  >
+                    {state.inningScores.home[i] ?? '-'}
+                  </td>
+                );
+              })}
+              <td className="pl-1.5 py-1.5 text-sm font-black text-white">
+                {state.homeScore}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* Right: Rulebook [?] Button */}
+      <button
+        type="button"
+        onClick={onOpenRulebook}
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition shrink-0"
+        aria-label="룰북 열기"
+      >
+        <HelpCircle className="h-4.5 w-4.5" />
+      </button>
+    </div>
+  );
+};
