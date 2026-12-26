@@ -15,17 +15,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
       - name: Install npm dependencies & build web
         run: |
-          npm ci
+          rm -f package-lock.json tsconfig.tsbuildinfo
+          npm install
           npm run build
           npx cap sync android
 
