@@ -34,6 +34,7 @@ interface GameScreenProps {
   onRequestChallenge: () => void;
   onConfirmChallengeModal: () => void;
   onOpenRulebook: () => void;
+  onReturnToLobby?: () => void;
 }
 
 export const GameScreen: React.FC<GameScreenProps> = ({
@@ -50,6 +51,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   onRequestChallenge,
   onConfirmChallengeModal,
   onOpenRulebook,
+  onReturnToLobby,
 }) => {
   const [inspectedCard, setInspectedCard] = useState<CardDefinition | null>(null);
   const overlayDisabled = Boolean(
@@ -59,7 +61,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-slate-50">
       {/* 1. Top 12%: Scoreboard */}
-      <Scoreboard state={state} onOpenRulebook={onOpenRulebook} />
+      <Scoreboard
+        state={state}
+        onOpenRulebook={onOpenRulebook}
+        onReturnToLobby={onReturnToLobby}
+      />
 
       {/* 2. Upper-mid 43%: Baseball Diamond + Dice + 2-line Log */}
       <BaseballDiamond state={state} rollingDice={rollingDice} />

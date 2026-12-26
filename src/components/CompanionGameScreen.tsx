@@ -36,6 +36,7 @@ interface CompanionGameScreenProps {
   onSubmitManualChallenge: (result: ChallengeCardResult) => void;
   onCloseManualChallenge: () => void;
   onOpenRulebook: () => void;
+  onReturnToLobby?: () => void;
 }
 
 export const CompanionGameScreen: React.FC<CompanionGameScreenProps> = ({
@@ -57,11 +58,16 @@ export const CompanionGameScreen: React.FC<CompanionGameScreenProps> = ({
   onSubmitManualChallenge,
   onCloseManualChallenge,
   onOpenRulebook,
+  onReturnToLobby,
 }) => {
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-slate-50">
       {/* 1. Top 12%: Scoreboard */}
-      <Scoreboard state={state.game} onOpenRulebook={onOpenRulebook} />
+      <Scoreboard
+        state={state.game}
+        onOpenRulebook={onOpenRulebook}
+        onReturnToLobby={onReturnToLobby}
+      />
 
       {/* 2. Upper-mid 43%: Baseball Diamond + Jumbotron Center Banner + Red Undo Button + 2-line Log */}
       <BaseballDiamond

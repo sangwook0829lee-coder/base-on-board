@@ -1,15 +1,23 @@
 import React from 'react';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Home } from 'lucide-react';
+import { getKboTeamInfo } from '../engine/kboTeams';
 import { GameState } from '../engine/types';
 
 interface ScoreboardProps {
   state: GameState;
   onOpenRulebook: () => void;
+  onReturnToLobby?: () => void;
 }
 
-export const Scoreboard: React.FC<ScoreboardProps> = ({ state, onOpenRulebook }) => {
+export const Scoreboard: React.FC<ScoreboardProps> = ({
+  state,
+  onOpenRulebook,
+  onReturnToLobby,
+}) => {
   const awayBatting = state.half === 'top';
   const totalCols = Math.max(state.config.innings, state.inningScores.away.length);
+  const awayColor = getKboTeamInfo(state.awayTeamName).primaryColor;
+  const homeColor = getKboTeamInfo(state.homeTeamName).primaryColor;
 
   return (
     <div className="relative flex h-[12%] min-h-[76px] w-full items-center gap-1.5 bg-[#0f2942] px-2.5 py-1.5 text-white shadow-md z-30 shrink-0">
@@ -41,12 +49,18 @@ export const Scoreboard: React.FC<ScoreboardProps> = ({ state, onOpenRulebook })
             <tr className="border-b border-white/10">
               <td className="py-1.5 pr-1.5 text-left">
                 <span
-                  className={`block truncate max-w-[96px] font-bold ${
+                  className={`flex items-center gap-1 truncate max-w-[96px] font-bold ${
                     awayBatting ? 'text-amber-300' : 'text-slate-200'
                   }`}
                 >
-                  {awayBatting ? '▸' : ''}
-                  {state.awayTeamName}
+                  <span
+                    className="inline-block h-2 w-2 rounded-full shrink-0"
+                    style={{ backgroundColor: awayColor }}
+                  />
+                  <span className="truncate">
+                    {awayBatting ? '▸' : ''}
+                    {state.awayTeamName}
+                  </span>
                 </span>
               </td>
               {Array.from({ length: totalCols }, (_, i) => {
@@ -76,12 +90,18 @@ export const Scoreboard: React.FC<ScoreboardProps> = ({ state, onOpenRulebook })
             <tr>
               <td className="py-1.5 pr-1.5 text-left">
                 <span
-                  className={`block truncate max-w-[96px] font-bold ${
+                  className={`flex items-center gap-1 truncate max-w-[96px] font-bold ${
                     !awayBatting ? 'text-amber-300' : 'text-slate-200'
                   }`}
                 >
-                  {!awayBatting ? '▸' : ''}
-                  {state.homeTeamName}
+                  <span
+                    className="inline-block h-2 w-2 rounded-full shrink-0"
+                    style={{ backgroundColor: homeColor }}
+                  />
+                  <span className="truncate">
+                    {!awayBatting ? '▸' : ''}
+                    {state.homeTeamName}
+                  </span>
                 </span>
               </td>
               {Array.from({ length: totalCols }, (_, i) => {
@@ -110,15 +130,28 @@ export const Scoreboard: React.FC<ScoreboardProps> = ({ state, onOpenRulebook })
         </table>
       </div>
 
-      {/* Right: Rulebook [?] Button */}
-      <button
-        type="button"
-        onClick={onOpenRulebook}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition shrink-0"
-        aria-label="룰북 열기"
-      >
-        <HelpCircle className="h-4.5 w-4.5" />
-      </button>
+      {/* Right: Optional Lobby [Home] + Rulebook [?] Buttons */}
+      <div className="flex items-center gap-1 shrink-0">
+        {onReturnToLobby && (
+          <button
+            type="button"
+            onClick={onReturnToLobby}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition"
+            aria-label="로비로 돌아가기"
+            title="로비로 돌아가기 (자동 저장됨)"
+          >
+            <Home className="h-4 w-4" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onOpenRulebook}
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition"
+          aria-label="룰북 열기"
+        >
+          <HelpCircle className="h-4.5 w-4.5" />
+        </button>
+      </div>
     </div>
   );
 };

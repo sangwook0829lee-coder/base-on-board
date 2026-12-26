@@ -58,6 +58,15 @@ export function useCompanionController() {
     setCompanionState(createInitialCompanionState(config));
   }, []);
 
+  const restoreCompanionGame = useCallback(
+    (saved: CompanionState, savedHistory: CompanionState[] = []) => {
+      setHistoryStack(savedHistory.slice(-MAX_HISTORY));
+      setManualChallengeModal(null);
+      setCompanionState(saved);
+    },
+    []
+  );
+
   const exitCompanionGame = useCallback(() => {
     setHistoryStack([]);
     setManualChallengeModal(null);
@@ -156,9 +165,11 @@ export function useCompanionController() {
 
   return {
     companionState,
+    historyStack,
     canUndo: historyStack.length > 0,
     manualChallengeModal,
     startCompanionGame,
+    restoreCompanionGame,
     exitCompanionGame,
     handleUndo,
     handlePitchInput,

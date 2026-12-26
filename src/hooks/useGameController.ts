@@ -106,6 +106,17 @@ export function useGameController() {
     [clearTimers]
   );
 
+  const restoreGameState = useCallback(
+    (saved: GameState) => {
+      clearTimers();
+      setRollingDice(null);
+      setCardPopup(null);
+      setChallengeModal(null);
+      setGameState(saved);
+    },
+    [clearTimers]
+  );
+
   const returnToSetup = useCallback(() => {
     clearTimers();
     setRollingDice(null);
@@ -393,6 +404,7 @@ export function useGameController() {
     runnerSelectModal,
     challengeModal,
     startNewGame,
+    restoreGameState,
     returnToSetup,
     handlePrimaryAction,
     handleDeclareInfieldFly,
