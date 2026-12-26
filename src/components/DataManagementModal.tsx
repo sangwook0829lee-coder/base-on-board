@@ -1,14 +1,24 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   Download,
   Settings,
+  Smartphone,
   Trash2,
   Upload,
+  Volume2,
   X,
 } from 'lucide-react';
 import { FullBackupPayload } from '../types/storage';
+import {
+  getSoundSettings,
+  playSfx,
+  SoundSettings,
+  subscribeSoundSettings,
+  triggerHaptic,
+  updateSoundSettings,
+} from '../utils/soundManager';
 import {
   downloadBackupJSON,
   validateBackupJSON,
@@ -31,6 +41,13 @@ export const DataManagementModal: React.FC<DataManagementModalProps> = ({
   const [pendingPayload, setPendingPayload] = useState<FullBackupPayload | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [resetStep, setResetStep] = useState<0 | 1 | 2>(0);
+  const [soundSettings, setSoundSettings] = useState<SoundSettings>(() =>
+    getSoundSettings()
+  );
+
+  useEffect(() => {
+    return subscribeSoundSettings(setSoundSettings);
+  }, []);
 
   if (!open) return null;
 
@@ -120,6 +137,86 @@ export const DataManagementModal: React.FC<DataManagementModalProps> = ({
               <span>{feedback.text}</span>
             </div>
           )}
+
+          {/* Sound & Haptic Settings */}
+          <div className="rounded-2xl bg-slate-50 p-3.5 border border-slate-200/80 space-y-2.5">
+            <div className="flex items-center gap-1.5 font-extrabold text-slate-800">
+              <Volume2 className="h-3.5 w-3.5 text-emerald-700" />
+              <span>사운드 & 진동</span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-700">효과음 (SFX)</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={soundSettings.sfxEnabled}
+                onClick={() => {
+                  const next = updateSoundSettings({
+                    sfxEnabled: !soundSettings.sfxEnabled,
+                  });
+                  if (next.sfxEnabled) playSfx('click');
+                }}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  soundSettings.sfxEnabled ? 'bg-emerald-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                    soundSettings.sfxEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <span className="text-[11px] font-bold text-slate-500 shrink-0">음량</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                disabled={!soundSettings.sfxEnabled}
+                value={Math.round(soundSettings.sfxVolume * 100)}
+                onChange={(e) => {
+                  updateSoundSettings({ sfxVolume: Number(e.target.value) / 100 });
+                }}
+                onMouseUp={() => playSfx('click')}
+                onTouchEnd={() => playSfx('click')}
+                className="flex-1 accent-emerald-700 disabled:opacity-40"
+              />
+              <span className="w-8 text-right text-[11px] font-extrabold text-slate-700 tabular-nums">
+                {Math.round(soundSettings.sfxVolume * 100)}%
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-bold text-slate-700">
+                <Smartphone className="h-3.5 w-3.5 text-slate-500" />
+                <span>진동 (햅틱)</span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={soundSettings.hapticEnabled}
+                onClick={() => {
+                  const next = updateSoundSettings({
+                    hapticEnabled: !soundSettings.hapticEnabled,
+                  });
+                  if (next.hapticEnabled) triggerHaptic([35]);
+                }}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  soundSettings.hapticEnabled ? 'bg-emerald-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                    soundSettings.hapticEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
 
           {/* Export / Import */}
           <div className="rounded-2xl bg-slate-50 p-3.5 border border-slate-200/80 space-y-2.5">

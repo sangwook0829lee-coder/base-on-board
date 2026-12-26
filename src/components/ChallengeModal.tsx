@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, RefreshCw, Video } from 'lucide-react';
 import { ChallengeModalState } from '../hooks/useGameController';
+import { playSfx } from '../utils/soundManager';
 
 interface ChallengeModalProps {
   modal: ChallengeModalState | null;
@@ -18,6 +19,7 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({ modal, onConfirm
     setRevealed(false);
     const id = window.setTimeout(() => {
       setRevealed(true);
+      playSfx(modal.result === 'Reverse' ? 'challenge_reverse' : 'challenge_confirm');
     }, 550);
     return () => window.clearTimeout(id);
   }, [modal]);

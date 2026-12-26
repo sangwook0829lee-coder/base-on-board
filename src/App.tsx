@@ -204,6 +204,18 @@ export const App: React.FC = () => {
     setActiveGame(null);
 
     const g = cs.game;
+    const p1IsAway = g.awayTeamName === g.config.playerTeamName;
+    const resolvedAwayUser = currentUsers2P
+      ? p1IsAway
+        ? currentUsers2P.awayUser
+        : currentUsers2P.homeUser
+      : undefined;
+    const resolvedHomeUser = currentUsers2P
+      ? p1IsAway
+        ? currentUsers2P.homeUser
+        : currentUsers2P.awayUser
+      : undefined;
+
     const record: MatchRecord = {
       id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       playedAt: new Date().toISOString(),
@@ -212,8 +224,8 @@ export const App: React.FC = () => {
       innings: g.config.innings,
       awayTeam: g.awayTeamName,
       homeTeam: g.homeTeamName,
-      awayUser: currentUsers2P?.awayUser,
-      homeUser: currentUsers2P?.homeUser,
+      awayUser: resolvedAwayUser,
+      homeUser: resolvedHomeUser,
       awayScore: g.awayScore,
       homeScore: g.homeScore,
       inningScores: g.inningScores,
@@ -235,12 +247,8 @@ export const App: React.FC = () => {
 
     if (config.mode === 'local_2p') {
       returnToSetup();
-      const mappedUsers = usersSel
-        ? config.firstAttack === 'second'
-          ? { awayUser: usersSel.homeUser, homeUser: usersSel.awayUser }
-          : usersSel
-        : null;
-      setCurrentUsers2P(mappedUsers);
+      // Store as { awayUser: 1P user, homeUser: 2P user } and match by actual team name on record save
+      setCurrentUsers2P(usersSel ?? null);
       companion.startCompanionGame(config);
     } else {
       setCurrentUsers2P(null);

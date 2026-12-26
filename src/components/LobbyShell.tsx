@@ -1,5 +1,6 @@
 import React from 'react';
 import { BarChart3, BookOpen, Home, Settings, Trophy } from 'lucide-react';
+import { playSfx } from '../utils/soundManager';
 
 export type LobbyTabKey = 'home' | 'league' | 'records';
 
@@ -59,7 +60,10 @@ export const LobbyShell: React.FC<LobbyShellProps> = ({
       <nav className="grid grid-cols-3 border-t border-slate-200 bg-white py-1.5 shadow-[0_-2px_10px_rgba(15,41,66,0.06)] shrink-0">
         <button
           type="button"
-          onClick={() => onChangeTab('home')}
+          onClick={() => {
+            playSfx('click');
+            onChangeTab('home');
+          }}
           className={`flex flex-col items-center justify-center gap-0.5 py-1 transition ${
             activeTab === 'home' ? 'text-emerald-700' : 'text-slate-400'
           }`}
@@ -69,7 +73,10 @@ export const LobbyShell: React.FC<LobbyShellProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => onChangeTab('league')}
+          onClick={() => {
+            playSfx('click');
+            onChangeTab('league');
+          }}
           className={`flex flex-col items-center justify-center gap-0.5 py-1 transition ${
             activeTab === 'league' ? 'text-emerald-700' : 'text-slate-400'
           }`}
@@ -79,7 +86,10 @@ export const LobbyShell: React.FC<LobbyShellProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => onChangeTab('records')}
+          onClick={() => {
+            playSfx('click');
+            onChangeTab('records');
+          }}
           className={`flex flex-col items-center justify-center gap-0.5 py-1 transition ${
             activeTab === 'records' ? 'text-emerald-700' : 'text-slate-400'
           }`}

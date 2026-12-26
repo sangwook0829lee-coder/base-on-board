@@ -38,6 +38,7 @@ import {
   GameState,
   PendingRunnerSelection,
 } from '../engine/types';
+import { playSfx } from '../utils/soundManager';
 
 export interface CardActivationPopupState {
   card: CardDefinition;
@@ -127,22 +128,71 @@ export function useGameController() {
 
   const executeRoll = useCallback(
     (kind: DiceKind) => {
+      playSfx('dice_roll');
       setRollingDice(kind);
       schedule(() => {
         setRollingDice(null);
-        setGameState((prev) => {
-          if (!prev) return prev;
-          if (kind === 'pitch' && prev.phase === 'AWAIT_PITCH') {
-            return applyPitchRoll(prev, rollPitchDie());
+
+        // Roll ONCE outside setGameState updater so React StrictMode double-invocation
+        // never rolls two different faces or triggers overlapping SFX!
+        if (kind === 'pitch') {
+          const face = rollPitchDie();
+          switch (face) {
+            case 'S':
+            case 'SM':
+              playSfx('strike');
+              break;
+            case 'B':
+              playSfx('ball');
+              break;
+            case 'F':
+              playSfx('foul');
+              break;
+            case 'C':
+              playSfx('c');
+              break;
           }
-          if (kind === 'bat' && prev.phase === 'AWAIT_BAT') {
-            return applyBatRoll(prev, rollBatDie());
+          setGameState((prev) =>
+            prev && prev.phase === 'AWAIT_PITCH' ? applyPitchRoll(prev, face) : prev
+          );
+          return;
+        }
+
+        if (kind === 'bat') {
+          const face = rollBatDie();
+          switch (face) {
+            case 'HR':
+              playSfx('homerun');
+              break;
+            case 'HT':
+              playSfx('ht');
+              break;
+            default:
+              playSfx('out');
+              break;
           }
-          if (kind === 'hit' && prev.phase === 'AWAIT_HIT') {
-            return applyHitRoll(prev, rollHitDie());
+          setGameState((prev) =>
+            prev && prev.phase === 'AWAIT_BAT' ? applyBatRoll(prev, face) : prev
+          );
+          return;
+        }
+
+        if (kind === 'hit') {
+          const face = rollHitDie();
+          switch (face) {
+            case 'D2':
+            case 'D3':
+            case 'T3':
+              playSfx('extra_hit');
+              break;
+            default:
+              playSfx('hit');
+              break;
           }
-          return prev;
-        });
+          setGameState((prev) =>
+            prev && prev.phase === 'AWAIT_HIT' ? applyHitRoll(prev, face) : prev
+          );
+        }
       }, 520);
     },
     [schedule]
@@ -170,6 +220,7 @@ export function useGameController() {
     const { phase } = gameState;
 
     if (phase === 'HALF_INNING_OVER') {
+      playSfx('click');
       setGameState((prev) => (prev ? startNextHalfInning(prev) : prev));
       return;
     }
@@ -190,11 +241,13 @@ export function useGameController() {
     if (!isHumanTurn(gameState)) return;
 
     if (phase === 'CHALLENGE_WINDOW') {
+      playSfx('click');
       setGameState((prev) => (prev ? passChallenge(prev) : prev));
       return;
     }
 
     if (phase === 'INFIELD_FLY_CHECK') {
+      playSfx('click');
       setGameState((prev) => (prev ? passCurrentPhase(prev) : prev));
       return;
     }
@@ -208,6 +261,7 @@ export function useGameController() {
     }
 
     if (CARD_DECISION_PHASES.has(phase)) {
+      playSfx('click');
       setGameState((prev) => (prev ? passCurrentPhase(prev) : prev));
     }
   }, [gameState, isOverlayOpen, executeRoll, schedule]);
@@ -216,6 +270,7 @@ export function useGameController() {
   const handleDeclareInfieldFly = useCallback(() => {
     if (!gameState || isOverlayOpen) return;
     if (gameState.phase !== 'INFIELD_FLY_CHECK' || !isHumanTurn(gameState)) return;
+    playSfx('card_play');
     setGameState((prev) => (prev ? declareInfieldFly(prev) : prev));
   }, [gameState, isOverlayOpen]);
 
@@ -230,6 +285,7 @@ export function useGameController() {
       const activeTeam = getActiveTeam(gameState);
       if (!card || !activeTeam) return;
 
+      playSfx('card_play');
       setCardPopup({
         card: CARD_DEFINITIONS[card.code],
         cardUid: card.uid,
@@ -244,13 +300,28 @@ export function useGameController() {
   // User clicks "다음으로 진행" on either Human or AI card popup
   const handleConfirmCardPopup = useCallback(() => {
     if (!cardPopup || !gameState) return;
-    const { cardUid, side } = cardPopup;
+    const { card, cardUid, side } = cardPopup;
     setCardPopup(null);
+    if (card.code === 'HRC') {
+      playSfx('homerun');
+    } else if (
+      card.code === 'GDP' ||
+      card.code === 'GTP' ||
+      card.code === 'LDP' ||
+      card.code === 'IFD' ||
+      card.code === 'A3F' ||
+      card.code === 'AHF'
+    ) {
+      playSfx('double_play');
+    } else {
+      playSfx('click');
+    }
     setGameState((prev) => (prev ? playCard(prev, cardUid, side) : prev));
   }, [cardPopup, gameState]);
 
   // Human selects target runner in RunnerSelectModal (LDP / RHB / HNR FO-PO)
   const handleSelectRunner = useCallback((base: BaseKey) => {
+    playSfx('double_play');
     setGameState((prev) => (prev ? resolveRunnerSelection(prev, base) : prev));
   }, []);
 
@@ -368,6 +439,7 @@ export function useGameController() {
         const teamName = getTeamName(gameState, activeTeam);
 
         const startId = window.setTimeout(() => {
+          playSfx('card_play');
           setCardPopup({
             card: def,
             cardUid: aiChoice.uid,
@@ -392,6 +464,39 @@ export function useGameController() {
       }
     }
   }, [gameState, isOverlayOpen]);
+
+  // State-driven SFX ONLY for score, inning change, and game over transitions
+  const prevSnapshotRef = useRef<{
+    totalScore: number;
+    phase: GameState['phase'];
+  } | null>(null);
+
+  useEffect(() => {
+    if (!gameState) {
+      prevSnapshotRef.current = null;
+      return;
+    }
+    const totalScore = gameState.awayScore + gameState.homeScore;
+    const prev = prevSnapshotRef.current;
+
+    if (prev) {
+      if (gameState.phase === 'GAME_OVER' && prev.phase !== 'GAME_OVER') {
+        playSfx('game_over');
+      } else if (
+        gameState.phase === 'HALF_INNING_OVER' &&
+        prev.phase !== 'HALF_INNING_OVER'
+      ) {
+        playSfx('inning_change');
+      } else if (totalScore > prev.totalScore) {
+        window.setTimeout(() => playSfx('score'), 160);
+      }
+    }
+
+    prevSnapshotRef.current = {
+      totalScore,
+      phase: gameState.phase,
+    };
+  }, [gameState]);
 
   useEffect(() => {
     return () => clearTimers();

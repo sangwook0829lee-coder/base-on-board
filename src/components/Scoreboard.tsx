@@ -1,7 +1,13 @@
-import React from 'react';
-import { HelpCircle, Home } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { HelpCircle, Home, Volume2, VolumeX } from 'lucide-react';
 import { getKboTeamInfo } from '../engine/kboTeams';
 import { GameState } from '../engine/types';
+import {
+  getSoundSettings,
+  playSfx,
+  subscribeSoundSettings,
+  updateSoundSettings,
+} from '../utils/soundManager';
 
 interface ScoreboardProps {
   state: GameState;
@@ -14,6 +20,16 @@ export const Scoreboard: React.FC<ScoreboardProps> = ({
   onOpenRulebook,
   onReturnToLobby,
 }) => {
+  const [sfxEnabled, setSfxEnabled] = useState(() => getSoundSettings().sfxEnabled);
+
+  useEffect(() => {
+    return subscribeSoundSettings((s) => setSfxEnabled(s.sfxEnabled));
+  }, []);
+
+  const handleToggleMute = () => {
+    const next = updateSoundSettings({ sfxEnabled: !sfxEnabled });
+    if (next.sfxEnabled) playSfx('click');
+  };
   const awayBatting = state.half === 'top';
   const totalCols = Math.max(state.config.innings, state.inningScores.away.length);
   const awayColor = getKboTeamInfo(state.awayTeamName).primaryColor;
@@ -130,26 +146,39 @@ export const Scoreboard: React.FC<ScoreboardProps> = ({
         </table>
       </div>
 
-      {/* Right: Optional Lobby [Home] + Rulebook [?] Buttons */}
+      {/* Right: Optional Lobby [Home] + Sound [🔊/🔇] + Rulebook [?] Buttons */}
       <div className="flex items-center gap-1 shrink-0">
         {onReturnToLobby && (
           <button
             type="button"
             onClick={onReturnToLobby}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition"
             aria-label="로비로 돌아가기"
             title="로비로 돌아가기 (자동 저장됨)"
           >
-            <Home className="h-4 w-4" />
+            <Home className="h-3.5 w-3.5" />
           </button>
         )}
         <button
           type="button"
+          onClick={handleToggleMute}
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition"
+          aria-label={sfxEnabled ? '효과음 끄기' : '효과음 켜기'}
+          title={sfxEnabled ? '효과음 끄기' : '효과음 켜기'}
+        >
+          {sfxEnabled ? (
+            <Volume2 className="h-3.5 w-3.5 text-emerald-300" />
+          ) : (
+            <VolumeX className="h-3.5 w-3.5 text-slate-400" />
+          )}
+        </button>
+        <button
+          type="button"
           onClick={onOpenRulebook}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition"
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 active:scale-95 transition"
           aria-label="룰북 열기"
         >
-          <HelpCircle className="h-4.5 w-4.5" />
+          <HelpCircle className="h-4 w-4" />
         </button>
       </div>
     </div>
