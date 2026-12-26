@@ -14,12 +14,19 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
   onReplay,
   onReturnToSetup,
 }) => {
+  const is2P = state.config.mode === 'local_2p';
   const humanTeam = getHumanTeam(state);
   const humanWon = state.winner === humanTeam;
   const isDraw = state.winner === 'draw';
+  const winnerName =
+    state.winner === 'away' ? state.awayTeamName : state.homeTeamName;
 
   const resultTitle = isDraw
     ? '무승부!'
+    : is2P
+    ? state.walkOff
+      ? `${winnerName} 끝내기 승리!`
+      : `${winnerName} 승리!`
     : humanWon
     ? state.walkOff
       ? '짜릿한 끝내기 승리!'
@@ -59,7 +66,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
           <div className="grid grid-cols-3 items-center text-center">
             <div>
               <div className="text-[10px] font-bold text-slate-400">
-                AWAY {state.awayControl === 'human' ? '(나)' : '(AI)'}
+                AWAY {!is2P && (state.awayControl === 'human' ? '(나)' : '(AI)')}
               </div>
               <div className="mt-0.5 truncate text-sm font-black text-slate-900">
                 {state.awayTeamName}
@@ -73,7 +80,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
 
             <div>
               <div className="text-[10px] font-bold text-slate-400">
-                HOME {state.homeControl === 'human' ? '(나)' : '(AI)'}
+                HOME {!is2P && (state.homeControl === 'human' ? '(나)' : '(AI)')}
               </div>
               <div className="mt-0.5 truncate text-sm font-black text-slate-900">
                 {state.homeTeamName}

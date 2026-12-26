@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { BookOpen, ChevronDown, Lock, Play, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronDown, Play, Sparkles } from 'lucide-react';
 import { getDefaultChallenges, KBO_TEAMS } from '../engine/gameData';
-import { Difficulty, FirstAttackOption, GameConfig } from '../engine/types';
+import { Difficulty, FirstAttackOption, GameConfig, GameMode } from '../engine/types';
 
 interface SetupScreenProps {
   initialConfig: GameConfig;
@@ -27,6 +27,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const [aiTeamName, setAiTeamName] = useState(initialConfig.aiTeamName);
   const [firstAttack, setFirstAttack] = useState<FirstAttackOption>(initialConfig.firstAttack);
   const [extraInnings, setExtraInnings] = useState(initialConfig.extraInnings);
+  const [mode, setMode] = useState<GameMode>(initialConfig.mode);
   const [difficulty, setDifficulty] = useState<Difficulty>(initialConfig.difficulty);
   const [challengesPerTeam, setChallengesPerTeam] = useState<number>(
     initialConfig.challengesPerTeam
@@ -60,7 +61,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       firstAttack,
       extraInnings,
       challengesPerTeam,
-      mode: 'vs_ai',
+      mode,
       difficulty,
     });
   };
@@ -101,19 +102,53 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             <div>
               <label className="text-[11px] font-bold text-slate-500">게임 모드</label>
               <div className="mt-1.5 grid grid-cols-2 gap-2">
-                <div className="flex items-center justify-between rounded-xl border-2 border-[#0f2942] bg-[#0f2942]/5 px-3 py-2">
-                  <span className="text-xs font-extrabold text-[#0f2942]">1인 vs AI</span>
-                  <span className="rounded-full bg-[#0f2942] px-1.5 py-0.5 text-[9px] font-bold text-white">
-                    선택됨
+                <button
+                  type="button"
+                  onClick={() => setMode('vs_ai')}
+                  className={`flex items-center justify-between rounded-xl px-3 py-2 transition active:scale-95 ${
+                    mode === 'vs_ai'
+                      ? 'border-2 border-[#0f2942] bg-[#0f2942]/5'
+                      : 'border border-slate-200 bg-slate-50 hover:bg-slate-100'
+                  }`}
+                >
+                  <span
+                    className={`text-xs font-extrabold ${
+                      mode === 'vs_ai' ? 'text-[#0f2942]' : 'text-slate-600'
+                    }`}
+                  >
+                    1인 vs AI
                   </span>
-                </div>
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-2 opacity-65 cursor-not-allowed">
-                  <span className="text-xs font-bold text-slate-500">2인 로컬</span>
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-200 px-1.5 py-0.5 text-[9px] font-bold text-slate-500">
-                    <Lock className="h-2.5 w-2.5" />
-                    예정
-                  </span>
-                </div>
+                  {mode === 'vs_ai' && (
+                    <span className="rounded-full bg-[#0f2942] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                      선택됨
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode('local_2p')}
+                  className={`flex items-center justify-between rounded-xl px-3 py-2 transition active:scale-95 ${
+                    mode === 'local_2p'
+                      ? 'border-2 border-emerald-700 bg-emerald-50/70'
+                      : 'border border-slate-200 bg-slate-50 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="text-left leading-tight">
+                    <div
+                      className={`text-xs font-extrabold ${
+                        mode === 'local_2p' ? 'text-emerald-800' : 'text-slate-600'
+                      }`}
+                    >
+                      2인 실물 연계
+                    </div>
+                    <div className="text-[9px] font-bold text-slate-400">보드게임</div>
+                  </div>
+                  {mode === 'local_2p' && (
+                    <span className="rounded-full bg-emerald-700 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                      선택됨
+                    </span>
+                  )}
+                </button>
               </div>
             </div>
 
@@ -201,7 +236,9 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             <label className="text-[11px] font-bold text-slate-500">팀 선택</label>
             <div className="mt-1.5 grid grid-cols-2 gap-2.5">
               <div>
-                <span className="text-[10px] font-bold text-emerald-700">내 팀 (Player)</span>
+                <span className="text-[10px] font-bold text-emerald-700">
+                  {mode === 'local_2p' ? '1P 팀' : '내 팀 (Player)'}
+                </span>
                 <div className="relative mt-1">
                   <select
                     value={playerTeamName}
@@ -218,7 +255,9 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 </div>
               </div>
               <div>
-                <span className="text-[10px] font-bold text-[#0f2942]">상대 팀 (AI)</span>
+                <span className="text-[10px] font-bold text-[#0f2942]">
+                  {mode === 'local_2p' ? '2P 팀' : '상대 팀 (AI)'}
+                </span>
                 <div className="relative mt-1">
                   <select
                     value={aiTeamName}

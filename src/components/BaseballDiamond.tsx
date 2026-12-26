@@ -1,9 +1,14 @@
 import React from 'react';
+import { Undo2 } from 'lucide-react';
+import { CompanionCenterBanner } from '../engine/companionEngine';
 import { DiceKind, GameState } from '../engine/types';
 
 interface BaseballDiamondProps {
   state: GameState;
   rollingDice: DiceKind | null;
+  companionBanner?: CompanionCenterBanner | null;
+  onUndo?: () => void;
+  canUndo?: boolean;
 }
 
 function getDiceVisual(kind: DiceKind) {
@@ -35,6 +40,9 @@ function getDiceVisual(kind: DiceKind) {
 export const BaseballDiamond: React.FC<BaseballDiamondProps> = ({
   state,
   rollingDice,
+  companionBanner,
+  onUndo,
+  canUndo,
 }) => {
   const { bases, lastDice, logMessage } = state;
   const halfLabel = state.half === 'top' ? '초' : '말';
@@ -270,29 +278,70 @@ export const BaseballDiamond: React.FC<BaseballDiamondProps> = ({
           </g>
         </svg>
 
-        {/* Center Dice Display Overlay */}
-        {activeDiceKind && diceStyle && (
+        {/* Center Dice Display Overlay (1P vs AI) OR Jumbotron Banner (2P Companion) */}
+        {companionBanner ? (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-3">
             <div
-              className={`flex h-16 w-16 flex-col items-center justify-center rounded-2xl border-2 shadow-lg ring-4 transition ${
-                diceStyle.bg
-              } ${diceStyle.ring} ${rollingDice ? 'animate-dice-roll' : 'animate-pop-in'}`}
+              className={`animate-pop-in flex min-w-[96px] flex-col items-center justify-center rounded-2xl border-2 px-3.5 py-2 shadow-lg ring-4 ${
+                companionBanner.color === 'white'
+                  ? 'bg-white text-slate-900 border-slate-300 ring-slate-300/60'
+                  : companionBanner.color === 'yellow'
+                  ? 'bg-amber-300 text-amber-950 border-amber-500 ring-amber-400/60'
+                  : companionBanner.color === 'blue'
+                  ? 'bg-sky-500 text-white border-sky-700 ring-sky-400/60'
+                  : companionBanner.color === 'offense'
+                  ? 'bg-emerald-700 text-white border-emerald-900 ring-emerald-400/50'
+                  : companionBanner.color === 'amber'
+                  ? 'bg-amber-500 text-slate-950 border-amber-700 ring-amber-400/60'
+                  : 'bg-[#0f2942] text-white border-slate-900 ring-sky-400/40'
+              }`}
             >
-              <span className="text-xl font-black tracking-tight leading-none">
-                {rollingDice ? '?' : lastDice?.face}
+              <span className="text-2xl font-black tracking-tight leading-none">
+                {companionBanner.code}
               </span>
-              {!rollingDice && lastDice && (
-                <span className="mt-0.5 text-[9px] font-bold opacity-85 leading-none max-w-[56px] truncate">
-                  {lastDice.label}
-                </span>
-              )}
+              <span className="mt-1 text-[10px] font-extrabold opacity-90 leading-none">
+                {companionBanner.label}
+              </span>
             </div>
-            <span
-              className={`mt-1.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${diceStyle.badgeBg}`}
-            >
-              {rollingDice ? `${diceStyle.badge} 굴리는 중...` : diceStyle.badge}
-            </span>
           </div>
+        ) : (
+          activeDiceKind &&
+          diceStyle && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-3">
+              <div
+                className={`flex h-16 w-16 flex-col items-center justify-center rounded-2xl border-2 shadow-lg ring-4 transition ${
+                  diceStyle.bg
+                } ${diceStyle.ring} ${rollingDice ? 'animate-dice-roll' : 'animate-pop-in'}`}
+              >
+                <span className="text-xl font-black tracking-tight leading-none">
+                  {rollingDice ? '?' : lastDice?.face}
+                </span>
+                {!rollingDice && lastDice && (
+                  <span className="mt-0.5 text-[9px] font-bold opacity-85 leading-none max-w-[56px] truncate">
+                    {lastDice.label}
+                  </span>
+                )}
+              </div>
+              <span
+                className={`mt-1.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${diceStyle.badgeBg}`}
+              >
+                {rollingDice ? `${diceStyle.badge} 굴리는 중...` : diceStyle.badge}
+              </span>
+            </div>
+          )
+        )}
+        {/* Bottom-Right Red Undo Button (2P Companion mode only) */}
+        {onUndo && (
+          <button
+            type="button"
+            disabled={!canUndo}
+            onClick={onUndo}
+            className="absolute right-0 bottom-1.5 z-20 inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-black text-white shadow-md shadow-rose-900/25 hover:bg-rose-700 active:scale-95 transition disabled:opacity-35 disabled:cursor-not-allowed"
+            aria-label="되돌리기"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+            <span>되돌리기</span>
+          </button>
         )}
       </div>
 
