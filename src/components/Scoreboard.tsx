@@ -33,6 +33,7 @@ export const Scoreboard: React.FC<ScoreboardProps> = ({ state, onOpenRulebook })
                 );
               })}
               <th className="pl-1.5 py-1 font-black text-emerald-400">R</th>
+              <th className="pl-1.5 py-1 font-bold text-amber-300 text-[10px]">챌</th>
             </tr>
           </thead>
           <tbody className="text-xs">
@@ -66,6 +67,9 @@ export const Scoreboard: React.FC<ScoreboardProps> = ({ state, onOpenRulebook })
               <td className="pl-1.5 py-1.5 text-sm font-black text-white">
                 {state.awayScore}
               </td>
+              <td className="pl-1.5 py-1.5 text-[11px] font-extrabold text-amber-300">
+                {state.challengesRemaining.away}
+              </td>
             </tr>
 
             {/* Home Team Row */}
@@ -97,6 +101,9 @@ export const Scoreboard: React.FC<ScoreboardProps> = ({ state, onOpenRulebook })
               })}
               <td className="pl-1.5 py-1.5 text-sm font-black text-white">
                 {state.homeScore}
+              </td>
+              <td className="pl-1.5 py-1.5 text-[11px] font-extrabold text-amber-300">
+                {state.challengesRemaining.home}
               </td>
             </tr>
           </tbody>

@@ -3,7 +3,7 @@ import { GameOverScreen } from './components/GameOverScreen';
 import { GameScreen } from './components/GameScreen';
 import { RulebookModal } from './components/RulebookModal';
 import { SetupScreen } from './components/SetupScreen';
-import { KBO_TEAMS } from './engine/gameData';
+import { getDefaultChallenges, KBO_TEAMS } from './engine/gameData';
 import { GameConfig } from './engine/types';
 import { useGameController } from './hooks/useGameController';
 
@@ -13,6 +13,7 @@ const DEFAULT_CONFIG: GameConfig = {
   aiTeamName: KBO_TEAMS[1],
   firstAttack: 'random',
   extraInnings: true,
+  challengesPerTeam: getDefaultChallenges(3),
   mode: 'vs_ai',
   difficulty: 'lite',
 };
@@ -25,11 +26,17 @@ export const App: React.FC = () => {
     gameState,
     rollingDice,
     cardPopup,
+    runnerSelectModal,
+    challengeModal,
     startNewGame,
     returnToSetup,
     handlePrimaryAction,
+    handleDeclareInfieldFly,
     handlePlayHumanCard,
     handleConfirmCardPopup,
+    handleSelectRunner,
+    handleRequestChallenge,
+    handleConfirmChallengeModal,
   } = useGameController();
 
   const handleStart = (config: GameConfig) => {
@@ -56,9 +63,15 @@ export const App: React.FC = () => {
           state={gameState}
           rollingDice={rollingDice}
           cardPopup={cardPopup}
+          runnerSelectModal={runnerSelectModal}
+          challengeModal={challengeModal}
           onPrimaryAction={handlePrimaryAction}
+          onDeclareInfieldFly={handleDeclareInfieldFly}
           onPlayCard={handlePlayHumanCard}
           onConfirmCardPopup={handleConfirmCardPopup}
+          onSelectRunner={handleSelectRunner}
+          onRequestChallenge={handleRequestChallenge}
+          onConfirmChallengeModal={handleConfirmChallengeModal}
           onOpenRulebook={() => setRulebookOpen(true)}
         />
       )}

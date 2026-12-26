@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BookOpen, ChevronDown, Lock, Play, Sparkles } from 'lucide-react';
-import { KBO_TEAMS } from '../engine/gameData';
-import { FirstAttackOption, GameConfig } from '../engine/types';
+import { getDefaultChallenges, KBO_TEAMS } from '../engine/gameData';
+import { Difficulty, FirstAttackOption, GameConfig } from '../engine/types';
 
 interface SetupScreenProps {
   initialConfig: GameConfig;
@@ -27,6 +27,15 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const [aiTeamName, setAiTeamName] = useState(initialConfig.aiTeamName);
   const [firstAttack, setFirstAttack] = useState<FirstAttackOption>(initialConfig.firstAttack);
   const [extraInnings, setExtraInnings] = useState(initialConfig.extraInnings);
+  const [difficulty, setDifficulty] = useState<Difficulty>(initialConfig.difficulty);
+  const [challengesPerTeam, setChallengesPerTeam] = useState<number>(
+    initialConfig.challengesPerTeam
+  );
+
+  const handleInningsChange = (num: 3 | 5 | 7 | 9) => {
+    setInnings(num);
+    setChallengesPerTeam(getDefaultChallenges(num));
+  };
 
   const handlePlayerTeamChange = (nextTeam: string) => {
     if (nextTeam === aiTeamName) {
@@ -50,8 +59,9 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       aiTeamName: aiTeamName || KBO_TEAMS[1],
       firstAttack,
       extraInnings,
+      challengesPerTeam,
       mode: 'vs_ai',
-      difficulty: 'lite',
+      difficulty,
     });
   };
 
@@ -110,18 +120,78 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             <div>
               <label className="text-[11px] font-bold text-slate-500">카드 난이도</label>
               <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-                <div className="flex flex-col items-center rounded-xl border-2 border-emerald-700 bg-emerald-50/70 py-1.5">
-                  <span className="text-xs font-extrabold text-emerald-800">초급 Lite</span>
-                  <span className="text-[9px] font-bold text-emerald-600">34장 덱</span>
-                </div>
-                <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-100/80 py-1.5 opacity-60 cursor-not-allowed">
-                  <span className="text-xs font-bold text-slate-500">중급</span>
-                  <span className="text-[9px] font-semibold text-slate-400">추후 공개</span>
-                </div>
-                <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-100/80 py-1.5 opacity-60 cursor-not-allowed">
-                  <span className="text-xs font-bold text-slate-500">고급</span>
-                  <span className="text-[9px] font-semibold text-slate-400">추후 공개</span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setDifficulty('lite')}
+                  className={`flex flex-col items-center rounded-xl py-1.5 transition active:scale-95 ${
+                    difficulty === 'lite'
+                      ? 'border-2 border-emerald-700 bg-emerald-50/70'
+                      : 'border border-slate-200 bg-slate-50 hover:bg-slate-100'
+                  }`}
+                >
+                  <span
+                    className={`text-xs font-extrabold ${
+                      difficulty === 'lite' ? 'text-emerald-800' : 'text-slate-700'
+                    }`}
+                  >
+                    초급 Lite
+                  </span>
+                  <span
+                    className={`text-[9px] font-bold ${
+                      difficulty === 'lite' ? 'text-emerald-600' : 'text-slate-400'
+                    }`}
+                  >
+                    34장 덱
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDifficulty('intermediate')}
+                  className={`flex flex-col items-center rounded-xl py-1.5 transition active:scale-95 ${
+                    difficulty === 'intermediate'
+                      ? 'border-2 border-emerald-700 bg-emerald-50/70'
+                      : 'border border-slate-200 bg-slate-50 hover:bg-slate-100'
+                  }`}
+                >
+                  <span
+                    className={`text-xs font-extrabold ${
+                      difficulty === 'intermediate' ? 'text-emerald-800' : 'text-slate-700'
+                    }`}
+                  >
+                    중급 Lite
+                  </span>
+                  <span
+                    className={`text-[9px] font-bold ${
+                      difficulty === 'intermediate' ? 'text-emerald-600' : 'text-slate-400'
+                    }`}
+                  >
+                    64장 덱
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDifficulty('advanced')}
+                  className={`flex flex-col items-center rounded-xl py-1.5 transition active:scale-95 ${
+                    difficulty === 'advanced'
+                      ? 'border-2 border-emerald-700 bg-emerald-50/70'
+                      : 'border border-slate-200 bg-slate-50 hover:bg-slate-100'
+                  }`}
+                >
+                  <span
+                    className={`text-xs font-extrabold ${
+                      difficulty === 'advanced' ? 'text-emerald-800' : 'text-slate-700'
+                    }`}
+                  >
+                    고급 Pro
+                  </span>
+                  <span
+                    className={`text-[9px] font-bold ${
+                      difficulty === 'advanced' ? 'text-emerald-600' : 'text-slate-400'
+                    }`}
+                  >
+                    80장 덱
+                  </span>
+                </button>
               </div>
             </div>
           </section>
@@ -176,7 +246,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   <button
                     key={num}
                     type="button"
-                    onClick={() => setInnings(num)}
+                    onClick={() => handleInningsChange(num)}
                     className={`rounded-xl py-2 text-xs font-extrabold transition active:scale-95 ${
                       innings === num
                         ? 'bg-[#0f2942] text-white shadow-sm'
@@ -211,6 +281,29 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                     >
                       {opt.sub}
                     </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <div>
+                <div className="text-xs font-extrabold text-slate-800">챌린지 횟수</div>
+                <div className="text-[10px] text-slate-500">팀당 비디오 판독 기회 (0~5회)</div>
+              </div>
+              <div className="flex gap-1">
+                {[0, 1, 2, 3, 4, 5].map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => setChallengesPerTeam(cnt)}
+                    className={`h-7 w-7 rounded-lg text-xs font-extrabold transition active:scale-95 ${
+                      challengesPerTeam === cnt
+                        ? 'bg-[#0f2942] text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {cnt}
                   </button>
                 ))}
               </div>

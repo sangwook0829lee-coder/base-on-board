@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowRight, Dices } from 'lucide-react';
+import { ArrowRight, Dices, ShieldAlert, Video } from 'lucide-react';
 import {
+  getChallengesLeft,
   getHumanRole,
   getPlayableCards,
   isHumanTurn,
@@ -13,6 +14,8 @@ interface ActionPanelProps {
   rollingDice: DiceKind | null;
   cardPopup: CardActivationPopupState | null;
   onPrimaryAction: () => void;
+  onRequestChallenge: () => void;
+  onDeclareInfieldFly: () => void;
 }
 
 export const ActionPanel: React.FC<ActionPanelProps> = ({
@@ -20,11 +23,23 @@ export const ActionPanel: React.FC<ActionPanelProps> = ({
   rollingDice,
   cardPopup,
   onPrimaryAction,
+  onRequestChallenge,
+  onDeclareInfieldFly,
 }) => {
   const humanTurn = isHumanTurn(state);
   const humanRole = getHumanRole(state);
   const playableCount = getPlayableCards(state, humanRole).length;
   const busy = Boolean(rollingDice || cardPopup);
+
+  const canHumanChallenge =
+    !busy &&
+    state.phase === 'CHALLENGE_WINDOW' &&
+    humanTurn &&
+    state.pendingChallenge !== null &&
+    getChallengesLeft(state, state.pendingChallenge.challengerTeam) > 0;
+
+  const canHumanDeclareIfl =
+    !busy && state.phase === 'INFIELD_FLY_CHECK' && humanTurn;
 
   let prompt = '상대 팀의 행동을 기다리는 중...';
   let buttonLabel = '진행 대기 중';
@@ -96,15 +111,87 @@ export const ActionPanel: React.FC<ActionPanelProps> = ({
         break;
 
       case 'POST_PITCH_OFFENSE':
-        prompt = '투구 결과에 공격 카드(HBP/WP)를 사용하거나 패스하세요.';
+        prompt = '투구 결과에 공격 카드(HBP/WP/SNO/CIB)를 사용하거나 패스하세요.';
         buttonLabel = '패스하고 진행';
         buttonStyle =
           'bg-emerald-700 text-white shadow-md shadow-emerald-900/20 hover:bg-emerald-800 active:scale-[0.98]';
         buttonEnabled = true;
         break;
 
+      case 'POST_PITCH_DEFENSE':
+        prompt = '투구 결과에 수비 카드(CO1/CO3/FFO)를 사용하거나 패스하세요.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-[#0f2942] text-white shadow-md shadow-slate-900/20 hover:bg-[#163a5c] active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
+      case 'POST_HR_OFFENSE':
+        prompt = '홈런! 중월 홈런(HRC)으로 수비 챌린지를 차단하거나 패스하세요.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-emerald-700 text-white shadow-md shadow-emerald-900/20 hover:bg-emerald-800 active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
+      case 'INFIELD_FLY_CHECK':
+        prompt = '인필드플라이 상황! [IFL 선언]으로 수비 IFD 병살을 차단할 수 있습니다.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-slate-600 text-white shadow-md shadow-slate-900/15 hover:bg-slate-700 active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
       case 'POST_BAT_DEFENSE':
-        prompt = '땅볼 타구! 병살타(GDP) 카드를 사용하거나 패스하세요.';
+        prompt = '수비 카드(병살/보살/묶기 등)를 사용하거나 패스하세요.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-[#0f2942] text-white shadow-md shadow-slate-900/20 hover:bg-[#163a5c] active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
+      case 'POST_CONTACT_OFFENSE':
+        prompt = '컨택트! 번트/스퀴즈 카드를 사용하거나 타격으로 진행하세요.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-emerald-700 text-white shadow-md shadow-emerald-900/20 hover:bg-emerald-800 active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
+      case 'COUNTER_BUNT':
+        prompt = '상대가 번트를 시도했습니다! 번트 수비(BD)로 막거나 패스하세요.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-rose-600 text-white shadow-md shadow-rose-900/20 hover:bg-rose-700 active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
+      case 'POST_BAT_OFFENSE_ERROR':
+        prompt = '수비 실책(E) 카드로 아웃을 무효화하거나 패스하세요.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-emerald-700 text-white shadow-md shadow-emerald-900/20 hover:bg-emerald-800 active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
+      case 'POST_HIT_OFFENSE':
+        prompt = '원히트 원에러(1H1E)로 추가 진루하거나 패스하세요.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-emerald-700 text-white shadow-md shadow-emerald-900/20 hover:bg-emerald-800 active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
+      case 'POST_HIT_DEFENSE':
+        prompt = '외야 보살 카드(A2/A3H/AHH)를 사용하거나 패스하세요.';
+        buttonLabel = '패스하고 진행';
+        buttonStyle =
+          'bg-[#0f2942] text-white shadow-md shadow-slate-900/20 hover:bg-[#163a5c] active:scale-[0.98]';
+        buttonEnabled = true;
+        break;
+
+      case 'CHALLENGE_WINDOW':
+        prompt = `${state.pendingChallenge?.callSummary ?? '판정'} — 챌린지(비디오 판독)를 요청할 수 있습니다.`;
         buttonLabel = '패스하고 진행';
         buttonStyle =
           'bg-[#0f2942] text-white shadow-md shadow-slate-900/20 hover:bg-[#163a5c] active:scale-[0.98]';
@@ -159,19 +246,41 @@ export const ActionPanel: React.FC<ActionPanelProps> = ({
   return (
     <div className="flex h-[15%] min-h-[82px] w-full flex-col justify-center gap-1.5 bg-white px-4 py-2 border-b border-slate-200/80 shrink-0">
       <p className="truncate text-center text-[11px] font-bold text-slate-600">{prompt}</p>
-      <button
-        type="button"
-        disabled={!buttonEnabled || busy}
-        onClick={onPrimaryAction}
-        className={`flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-black tracking-tight transition ${buttonStyle}`}
-      >
-        {isDiceAction ? (
-          <Dices className="h-4.5 w-4.5" />
-        ) : buttonEnabled ? (
-          <ArrowRight className="h-4 w-4" />
-        ) : null}
-        <span>{buttonLabel}</span>
-      </button>
+      <div className="flex w-full items-center gap-2">
+        {canHumanDeclareIfl && (
+          <button
+            type="button"
+            onClick={onDeclareInfieldFly}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-700 py-3 text-sm font-black text-white shadow-md shadow-emerald-900/20 hover:bg-emerald-800 active:scale-[0.98] transition"
+          >
+            <ShieldAlert className="h-4 w-4" />
+            <span>IFL 선언</span>
+          </button>
+        )}
+        {canHumanChallenge && (
+          <button
+            type="button"
+            onClick={onRequestChallenge}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-amber-500 py-3 text-sm font-black text-slate-950 shadow-md shadow-amber-900/20 hover:bg-amber-400 active:scale-[0.98] transition"
+          >
+            <Video className="h-4 w-4" />
+            <span>챌린지 요청</span>
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={!buttonEnabled || busy}
+          onClick={onPrimaryAction}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-2xl py-3 text-sm font-black tracking-tight transition ${buttonStyle}`}
+        >
+          {isDiceAction ? (
+            <Dices className="h-4.5 w-4.5" />
+          ) : buttonEnabled ? (
+            <ArrowRight className="h-4 w-4" />
+          ) : null}
+          <span>{buttonLabel}</span>
+        </button>
+      </div>
     </div>
   );
 };
